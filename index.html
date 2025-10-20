@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Chatbot de Prontuário — Modular</title>
+<style>
+  :root{--bg:#0b1220;--panel:#0f172a;--ink:#e5e7eb;--muted:#94a3b8;--line:#1f2937;--bubble:#162136;--user:#334155;--accent:#22d3ee}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Inter,Arial;background:radial-gradient(90rem 50rem at 15% -10%,#081022,var(--bg));color:var(--ink)}
+  .wrap{max-width:860px;margin:28px auto;padding:0 16px}
+  .card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+  .head{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+  .chat{padding:16px;height:58vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:80%;padding:10px 14px;border-radius:12px;line-height:1.35}
+  .bot{background:var(--bubble);border:1px solid var(--line)}
+  .usr{background:var(--user);align-self:flex-end}
+  .foot{padding:12px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+  .field{flex:1;display:flex;gap:10px}
+  input{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0b1220;color:var(--ink);outline:none}
+  button{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0b1220;color:var(--ink);cursor:pointer}
+  button:disabled{opacity:.6;cursor:not-allowed}
+  .mic{width:48px;height:44px;display:grid;place-items:center}
+  .mic.rec{outline:2px solid #ef4444;box-shadow:0 0 16px rgba(239,68,68,.55)}
+  small{color:var(--muted)}
+  .hint{padding:10px 16px;border-top:1px dashed var(--line);background:#0b1220}
+  @media (max-width:520px){.chat{height:64vh}.msg{max-width:92%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head"><div class="dot"></div><strong>Chatbot — respostas parciais (modular)</strong></div>
+    <div id="chat" class="chat"></div>
+    <div class="foot">
+      <div class="field">
+        <input id="in" placeholder="Pergunte: 'quantos anos tem?', 'natural de onde?', 'tem filhos?', 'onde reside?', 'com quem mora?', 'idade dos filhos?'…"/>
+        <button id="mic" class="mic" title="Falar (requer suporte do navegador)">🎙️</button>
+      </div>
+      <button id="send">Enviar</button>
+    </div>
+    <div class="hint">
+      <small>Use HTTPS (ou http://localhost) para o microfone funcionar (Chrome/Edge/Android). O motor evita confundir perguntas sobre terceiros (filho, mãe, marido…).</small>
+    </div>
+  </div>
+</div>
+
+<!-- Ordem importa: utils → profile → subject filters → intents → router → main -->
+<script>window.App = window.App || {};</script>
+<script src="js/nlp_utils.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/subject_filters.js"></script>
+
+<!-- Intents (um arquivo por tema) -->
+<script src="js/intents/age.js"></script>
+<script src="js/intents/birthplace.js"></script>
+<script src="js/intents/marital_status.js"></script>
+<script src="js/intents/children_count.js"></script>
+<script src="js/intents/residence.js"></script>
+<script src="js/intents/lives_with.js"></script>
+<script src="js/intents/children_ages.js"></script>
+
+<script src="js/router.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
