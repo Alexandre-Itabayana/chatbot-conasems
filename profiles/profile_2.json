@@ -1,0 +1,77 @@
+{
+  "id": "profile_2",
+  "metadata": {
+    "versao_schema": "2.0",
+    "data_cadastro": "2025-10-15",
+    "ultima_atualizacao": "2025-10-21"
+  },
+  
+  "identificacao": {
+    "iniciais": "J.S.O.",
+    "genero": "masculino",
+    "idade": 45,
+    "data_nascimento": "1980-07-22"
+  },
+  
+  "origem": {
+    "naturalidade": {
+      "estado": "Pernambuco",
+      "pais": "Brasil"
+    },
+    "historico_migratorio": [
+      {
+        "ano": 2010,
+        "idade_na_epoca": 30,
+        "origem": "Pernambuco",
+        "destino": "São Paulo",
+        "tempo_residencia_anos": 15
+      }
+    ]
+  },
+  
+  "estado_civil": {
+    "status": "divorciado",
+    "desde": 2018
+  },
+  
+  "familia": {
+    "filhos": [
+      {
+        "posicao": 1,
+        "idade": 12,
+        "genero": "masculino",
+        "mora_com_paciente": false,
+        "observacao": "Mora com a mãe"
+      },
+      {
+        "posicao": 2,
+        "idade": 8,
+        "genero": "feminino",
+        "mora_com_paciente": false,
+        "observacao": "Mora com a mãe"
+      }
+    ],
+    "total_filhos": 2
+  },
+  
+  "residencia_atual": {
+    "tipo_imovel": "apartamento",
+    "situacao_propriedade": "próprio",
+    "localizacao": {
+      "bairro": "Vila Mariana",
+      "tipo_area": "urbano",
+      "cidade": "São Paulo",
+      "estado": "SP"
+    }
+  },
+  
+  "composicao_domiciliar": [
+    {
+      "relacao": "paciente",
+      "identificacao": "J.S.O.",
+      "idade": 45
+    }
+  ],
+  
+  "texto_narrativo": "Paciente J.S.O., com 45 anos, homem, nasceu em Pernambuco e veio para São Paulo há 15 anos. É divorciado, tem 2 filhos que moram com a mãe. Atualmente reside sozinho em apartamento próprio na Vila Mariana."
+}

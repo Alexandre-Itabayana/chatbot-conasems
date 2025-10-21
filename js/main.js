@@ -1,4 +1,5 @@
-(function (App) {
+ModuleLoader.define('Main', ['Router', 'Bootstrap'], function(Router, Bootstrap) {
+  window.App = window.App || {};
   const chat = document.getElementById("chat");
   const input = document.getElementById("in");
   const send  = document.getElementById("send");
@@ -12,7 +13,7 @@
     chat.scrollTop = chat.scrollHeight;
   }
 
-  push("bot", "Faça perguntas específicas e eu respondo <em>só aquele trecho</em> do prontuário. Exemplos: <em>quantos anos tem?</em> / <em>natural de onde?</em> / <em>estado civil?</em> / <em>tem filhos?</em> / <em>onde reside?</em> / <em>mora com quem?</em> / <em>idade dos filhos?</em>");
+  push("bot", "💬 <strong>Chatbot v2.0 com Compreensão Semântica!</strong><br>Pergunte de forma natural sobre o prontuário. Exemplos:<br>• <em>me fala a idade dela</em><br>• <em>de onde ela é?</em><br>• <em>onde mora?</em><br>• <em>tem filhos?</em><br>• <em>com quem ela vive?</em><br><small>O sistema agora entende sinônimos e variações!</small>");
 
   function handle(){
     const q = input.value.trim();
@@ -20,10 +21,10 @@
     push("usr", q);
     input.value = "";
 
-    const out = App.Router.respond(q);
+    const out = Router.respond(q);
     if (out) { push("bot", out); return; }
 
-    push("bot","Não identifiquei o ponto específico. Exemplos: <em>idade</em>, <em>natural de onde</em>, <em>estado civil</em>, <em>tem filhos/quantos filhos</em>, <em>onde reside</em>, <em>mora com quem</em>, <em>idade dos filhos</em>.");
+    push("bot","🤔 Não consegui identificar sobre qual informação você está perguntando. Tente perguntas sobre: <em>idade</em>, <em>naturalidade</em>, <em>estado civil</em>, <em>filhos</em>, <em>residência</em>, ou <em>com quem mora</em>.");
   }
 
   send.addEventListener("click", handle);
@@ -49,4 +50,6 @@
     if (!listening){ try{ rec.start(); listening=true; }catch{} }
     else { rec.stop(); }
   });
-})(window.App);
+
+  return true;
+});

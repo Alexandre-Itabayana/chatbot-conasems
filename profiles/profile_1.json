@@ -1,0 +1,92 @@
+{
+  "id": "profile_1",
+  "metadata": {
+    "versao_schema": "2.0",
+    "data_cadastro": "2025-10-15",
+    "ultima_atualizacao": "2025-10-21"
+  },
+  
+  "identificacao": {
+    "iniciais": "V.M.S.",
+    "genero": "feminino",
+    "idade": 59,
+    "data_nascimento": "1966-03-15"
+  },
+  
+  "origem": {
+    "naturalidade": {
+      "estado": "Bahia",
+      "pais": "Brasil"
+    },
+    "historico_migratorio": [
+      {
+        "ano": 1985,
+        "idade_na_epoca": 19,
+        "origem": "Bahia",
+        "destino": "São Paulo",
+        "tempo_residencia_anos": 40
+      }
+    ]
+  },
+  
+  "estado_civil": {
+    "status": "casada",
+    "desde": 1985
+  },
+  
+  "familia": {
+    "filhos": [
+      {
+        "posicao": 1,
+        "idade": 18,
+        "genero": "masculino",
+        "mora_com_paciente": false
+      },
+      {
+        "posicao": 2,
+        "idade": 15,
+        "genero": "feminino",
+        "mora_com_paciente": true
+      },
+      {
+        "posicao": 3,
+        "idade": 10,
+        "genero": "masculino",
+        "mora_com_paciente": false
+      }
+    ],
+    "total_filhos": 3
+  },
+  
+  "residencia_atual": {
+    "tipo_imovel": "casa",
+    "situacao_propriedade": "alugada",
+    "localizacao": {
+      "bairro": "São Remo",
+      "tipo_area": "comunidade",
+      "cidade": "São Paulo",
+      "estado": "SP"
+    }
+  },
+  
+  "composicao_domiciliar": [
+    {
+      "relacao": "paciente",
+      "identificacao": "V.M.S.",
+      "idade": 59
+    },
+    {
+      "relacao": "cônjuge",
+      "identificacao": "marido",
+      "genero": "masculino"
+    },
+    {
+      "relacao": "filha",
+      "identificacao": "filha do meio",
+      "idade": 15,
+      "posicao_entre_filhos": 2
+    }
+  ],
+  
+  "texto_narrativo": "Paciente V.M.S., com 59 anos, mulher, nasceu na Bahia, mas chegou a São Paulo há 40 anos, onde se casou e criou seus 3 filhos. Reside em casa alugada na comunidade São Remo, junto com seu marido, a filha do meio e o neto de 10 anos."
+}

@@ -1,40 +1,61 @@
-(function (App) {
-  const { NLP, Subject, PROFILE } = App;
+/**
+ * Intent: Residência
+ * 
+ * Responde perguntas sobre onde o paciente mora.
+ * Exemplos: "onde mora?", "onde reside?", "qual o endereço?"
+ */
+ModuleLoader.define('intent:residence', ['IntentRegistry', 'NLP', 'Subject'], function(IntentRegistry, NLP, Subject) {
 
-  const TEMPLATES = [
-    () => new RegExp("\\b" + NLP.any(["onde mora","onde reside","reside onde","mora onde"]) + "\\b"),
-    () => new RegExp("\\b" + NLP.any(["qual endereco","qual endereço"]) + "\\b"),
-    () => /\bresidencia\b/
-  ];
+  IntentRegistry.register({
+    id: "residencia",
+    topic: "RESIDENCIA", // Tópico para classificação semântica
 
-  const SHORTIES = [];
+    templates: [
+      ["onde mora", "onde reside", "reside onde", "mora onde"],
+      ["qual endereco", "qual endereço"],
+      /\bresidencia\b/
+    ],
 
-  function match(textRaw){
-    const t = NLP.norm(textRaw);
-    if (Subject.refersToOtherSubject(t)) return 0;
-    if (Subject.NEGATIVE.notResidence(t)) return 0;
+    shorties: [],
 
-    let score = 0;
-    for (const build of TEMPLATES) {
-      const rx = typeof build === 'function' ? build() : build;
-      if (rx && rx.test && rx.test(t)) score += 2;
+    negativeFilters: [
+      'refersToOtherSubject',
+      'notResidence'
+    ],
+
+    answer: (profile) => {
+      if (!profile) return "Perfil não carregado.";
+      
+      // Suporte para nova estrutura (v2.0)
+      if (profile.residencia_atual) {
+        const res = profile.residencia_atual;
+        const tipo = res.tipo_imovel;
+        const situacao = res.situacao_propriedade;
+        const loc = res.localizacao;
+        
+        const tipoCompleto = situacao ? `${tipo} ${situacao}` : tipo;
+        
+        if (loc?.tipo_area && loc?.bairro) {
+          return `Reside em ${tipoCompleto} na ${loc.tipo_area} ${loc.bairro}.`;
+        } else if (loc?.bairro) {
+          return `Reside em ${tipoCompleto} no bairro ${loc.bairro}.`;
+        }
+        return `Reside em ${tipoCompleto}.`;
+      }
+      
+      // Suporte estrutura legada
+      if (!profile.residencia_tipo && !profile.residencia_local) {
+        return "Residência não informada.";
+      }
+      if (profile.residencia_tipo && profile.residencia_local) {
+        return `Reside em ${profile.residencia_tipo} na ${profile.residencia_local}.`;
+      }
+      if (profile.residencia_local) {
+        return `Reside na ${profile.residencia_local}.`;
+      }
+      return `Reside em ${profile.residencia_tipo}.`;
     }
-    for (const rx0 of SHORTIES) {
-      const rx = typeof rx0 === 'function' ? rx0() : rx0;
-      if (rx && rx.test && rx.test(t)) score += 1;
-    }
-    
-    return score;
-    
-  }
+  });
 
-  function answer(){
-    if (!PROFILE.residencia_tipo && !PROFILE.residencia_local) return "Residência não informada.";
-    if (PROFILE.residencia_tipo && PROFILE.residencia_local)
-      return `Reside em ${PROFILE.residencia_tipo} na ${PROFILE.residencia_local}.`;
-    if (PROFILE.residencia_local) return `Reside na ${PROFILE.residencia_local}.`;
-    return `Reside em ${PROFILE.residencia_tipo}.`;
-  }
-
-  App.Intents.push({ id: "residencia", match, answer });
-})(window.App);
+  return true;
+});

@@ -31,28 +31,44 @@
 <body>
 <div class="wrap">
   <div class="card">
-    <div class="head"><div class="dot"></div><strong>Chatbot — respostas parciais (modular)</strong></div>
+    <div class="head"><div class="dot"></div><strong>Chatbot CONASEMS v2.0 — Compreensão Semântica</strong></div>
     <div id="chat" class="chat"></div>
     <div class="foot">
       <div class="field">
-        <input id="in" placeholder="Pergunte: 'quantos anos tem?', 'natural de onde?', 'tem filhos?', 'onde reside?', 'com quem mora?', 'idade dos filhos?'…"/>
+        <input id="in" placeholder="Pergunte de forma natural: 'me fala a idade', 'de onde ela é?', 'ela mora onde?', 'tem filhos?', 'com quem vive?'…"/>
         <button id="mic" class="mic" title="Falar (requer suporte do navegador)">🎙️</button>
       </div>
       <button id="send">Enviar</button>
     </div>
     <div class="hint">
-      <small>Use HTTPS (ou http://localhost) para o microfone funcionar (Chrome/Edge/Android). O motor evita confundir perguntas sobre terceiros (filho, mãe, marido…).</small>
+      <small>💡 v2.0: Agora com compreensão semântica! Pergunte de forma natural. Use HTTPS (ou localhost) para o microfone funcionar. O motor distingue perguntas sobre o paciente vs. terceiros.</small>
     </div>
   </div>
 </div>
 
-<!-- Ordem importa: utils → profile → subject filters → intents → router → main -->
-<script>window.App = window.App || {};</script>
-<script src="js/nlp_utils.js"></script>
-<script src="js/profile.js"></script>
-<script src="js/subject_filters.js"></script>
+<!-- 🚀 ARQUITETURA MODULAR v2.0 com Module Loader -->
+<!-- 
+  ORDEM NÃO IMPORTA MAIS! 
+  O ModuleLoader gerencia automaticamente as dependências 
+-->
+<script>window.App = {};</script>
 
-<!-- Intents (um arquivo por tema) -->
+<!-- Module Loader - Sistema profissional de carregamento -->
+<script src="js/module_loader.js"></script>
+
+<!-- Utils (sem ordem específica) -->
+<script src="js/nlp_utils.js"></script>
+<script src="js/subject_filters.js"></script>
+<script src="js/topic_classifier.js"></script>
+
+<!-- Core (sem ordem específica) -->
+<script src="js/core/intent_engine.js"></script>
+<script src="js/core/intent_registry.js"></script>
+<script src="js/core/profile_manager.js"></script>
+<script src="js/router.js"></script>
+
+<!-- Intents (ordem não importa) -->
+<script src="js/intents/general_profile.js"></script>
 <script src="js/intents/age.js"></script>
 <script src="js/intents/birthplace.js"></script>
 <script src="js/intents/marital_status.js"></script>
@@ -61,7 +77,8 @@
 <script src="js/intents/lives_with.js"></script>
 <script src="js/intents/children_ages.js"></script>
 
-<script src="js/router.js"></script>
+<!-- Bootstrap & UI (sem ordem específica) -->
+<script src="js/app_bootstrap.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

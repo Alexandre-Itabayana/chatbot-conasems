@@ -1,40 +1,47 @@
-(function (App) {
-  const { NLP, Subject, PROFILE } = App;
+/**
+ * Intent: Estado Civil
+ * 
+ * Responde perguntas sobre o estado civil do paciente.
+ * Exemplos: "qual o estado civil?", "é casada?", "solteira?"
+ */
+ModuleLoader.define('intent:marital_status', ['IntentRegistry', 'NLP', 'Subject'], function(IntentRegistry, NLP, Subject) {
 
-  const TEMPLATES = [
-    () => /\b(estado\s+civil|qual\s+o\s+estado\s+civil)\b/,
-    () => /\be\s+casad[ao]?\b/,
-    () => /\bcasad[ao]?\??\b/,
-    () => /\bsolteir[ao]\b/,
-    () => /\bviuv[ao]\b/,
-    () => /\bdivorciad[ao]\b/
-  ];
+  IntentRegistry.register({
+    id: "estado_civil",
+    topic: "ESTADO_CIVIL", // Tópico para classificação semântica
 
-  const SHORTIES = [];
+    templates: [
+      /\b(estado\s+civil|qual\s+o\s+estado\s+civil)\b/,
+      /\be\s+casad[ao]?\b/,
+      /\bcasad[ao]?\??\b/,
+      /\bsolteir[ao]\b/,
+      /\bviuv[ao]\b/,
+      /\bdivorciad[ao]\b/
+    ],
 
-  function match(textRaw){
-    const t = NLP.norm(textRaw);
-    if (Subject.refersToOtherSubject(t)) return 0;
+    shorties: [],
 
-    let score = 0;
-    for (const build of TEMPLATES) {
-      const rx = typeof build === 'function' ? build() : build;
-      if (rx && rx.test && rx.test(t)) score += 2;
+    negativeFilters: [
+      'refersToOtherSubject'
+    ],
+
+    bonusRules: [
+      {
+        pattern: /\bestado\s+civil\b/,
+        score: 1
+      }
+    ],
+
+    answer: (profile) => {
+      if (!profile) return "Perfil não carregado.";
+      
+      // Suporte para nova estrutura (v2.0) e estrutura legada
+      const estadoCivil = profile.estado_civil?.status || profile.estado_civil;
+      
+      if (!estadoCivil) return "Estado civil não informado.";
+      return `${estadoCivil}.`;
     }
-    for (const rx0 of SHORTIES) {
-      const rx = typeof rx0 === 'function' ? rx0() : rx0;
-      if (rx && rx.test && rx.test(t)) score += 1;
-    }
-    
-    if (/\bestado\s+civil\b/.test(t)) score += 1;
+  });
 
-    return score;
-    
-  }
-
-  function answer(){
-    return PROFILE.estado_civil ? `${PROFILE.estado_civil}.` : "Estado civil não informado.";
-  }
-
-  App.Intents.push({ id: "estado_civil", match, answer });
-})(window.App);
+  return true;
+});

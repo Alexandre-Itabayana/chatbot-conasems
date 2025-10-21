@@ -1,5 +1,5 @@
-(function (App) {
-  const { NLP } = App;
+ModuleLoader.define('Subject', ['NLP'], function(NLP) {
+  window.App = window.App || {};
   const KINSHIP = [
     "filho","filhos","filha","filhas",
     "pai","mae","mãe","avo","avô","avó",
@@ -14,11 +14,17 @@
   ];
 
   function pronounsForPatient() {
-    const P = App.PROFILE;
-    return [
-      "voce","vc","c","ce","tu","ela","a paciente",
-      NLP.esc(P.nome_iniciais)
+    const P = window.App.ProfileManager ? window.App.ProfileManager.getCurrent() : null;
+    const base = [
+      "voce","vc","c","ce","tu","ela","a paciente"
     ];
+    
+    // Se houver perfil carregado, adicionar iniciais
+    if (P && P.nome_iniciais) {
+      base.push(NLP.esc(P.nome_iniciais));
+    }
+    
+    return base;
   }
 
   function refersToOtherSubject(textRaw) {
@@ -51,5 +57,7 @@
     }
   };
 
-  App.Subject = { refersToOtherSubject, pronounsForPatient, KINSHIP, NEGATIVE };
-})(window.App);
+  window.App.Subject = { refersToOtherSubject, pronounsForPatient, KINSHIP, NEGATIVE };
+  
+  return { refersToOtherSubject, pronounsForPatient, KINSHIP, NEGATIVE };
+});

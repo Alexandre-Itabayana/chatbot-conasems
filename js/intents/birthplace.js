@@ -1,49 +1,49 @@
-(function (App) {
-  const { NLP, Subject, PROFILE } = App;
+/**
+ * Intent: Naturalidade/Local de Nascimento
+ * 
+ * Responde perguntas sobre onde o paciente nasceu.
+ * Exemplos: "natural de onde?", "onde nasceu?", "nasceu na Bahia?"
+ */
+ModuleLoader.define('intent:birthplace', ['IntentRegistry', 'NLP', 'Subject'], function(IntentRegistry, NLP, Subject) {
 
-  const P = { pronomesPaciente: Subject.pronounsForPatient() };
+  IntentRegistry.register({
+    id: "naturalidade",
+    topic: "NATURALIDADE", // Tópico para classificação semântica
 
-  const TEMPLATES = [
-    () => new RegExp("\\b" + NLP.any(["onde nasceu","nasceu onde","natural de onde","de onde e","de onde ela e","de onde ela é","de onde"]) + "\\b"),
-    () => /\bnaturalidade\b/,
-    () => /\bnasceu\s+na?\s+\w+/,
-    () => new RegExp("\\b(?:" + NLP.any(P.pronomesPaciente) + "\\s+)?natural\s+de\\b"),
-    () => new RegExp("\\b(?:" + NLP.any(P.pronomesPaciente) + "\\s+)?nasceu\\b")
-  ];
+    templates: [
+      ["onde nasceu", "nasceu onde", "natural de onde", "de onde e", "de onde ela e", "de onde ela é", "de onde"],
+      /\bnaturalidade\b/,
+      /\bnasceu\s+na?\s+\w+/,
+      () => {
+        const pronomes = Subject.pronounsForPatient();
+        return new RegExp("\\b(?:" + NLP.any(pronomes) + "\\s+)?natural\s+de\\b");
+      },
+      () => {
+        const pronomes = Subject.pronounsForPatient();
+        return new RegExp("\\b(?:" + NLP.any(pronomes) + "\\s+)?nasceu\\b");
+      }
+    ],
 
-  const SHORTIES = [
-    /\bnatural de\b/,
-    /\blocal de nascimento\b/,
-    /\borigem\b/
-  ];
+    shorties: [
+      /\bnatural de\b/,
+      /\blocal de nascimento\b/,
+      /\borigem\b/
+    ],
 
-  function negative(text) {
-    const t = NLP.norm(text);
-    if (Subject.refersToOtherSubject(t)) return true;
-    return false;
-  }
+    negativeFilters: [
+      'refersToOtherSubject'
+    ],
 
-  function match(textRaw){
-    const t = NLP.norm(textRaw);
-    if (negative(t)) return 0;
-
-    let score = 0;
-    for (const build of TEMPLATES) {
-      const rx = typeof build === 'function' ? build() : build;
-      if (rx && rx.test && rx.test(t)) score += 2;
+    answer: (profile) => {
+      if (!profile) return "Perfil não carregado.";
+      
+      // Suporte para nova estrutura (v2.0) e estrutura legada
+      const naturalidade = profile.origem?.naturalidade?.estado || profile.naturalidade;
+      
+      if (!naturalidade) return "Naturalidade não informada.";
+      return `Nasceu na ${naturalidade}.`;
     }
-    for (const rx0 of SHORTIES) {
-      const rx = typeof rx0 === 'function' ? rx0() : rx0;
-      if (rx && rx.test && rx.test(t)) score += 1;
-    }
-    
-    return score;
-    
-  }
+  });
 
-  function answer(){
-    return PROFILE.naturalidade ? `Nasceu na ${PROFILE.naturalidade}.` : "Naturalidade não informada.";
-  }
-
-  App.Intents.push({ id: "naturalidade", match, answer });
-})(window.App);
+  return true;
+});

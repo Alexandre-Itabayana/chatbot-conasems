@@ -1,40 +1,55 @@
-(function (App) {
-  const { NLP, Subject, PROFILE } = App;
+/**
+ * Intent: Idades dos Filhos
+ * 
+ * Responde perguntas sobre as idades dos filhos do paciente.
+ * Exemplos: "idade dos filhos?", "quantos anos têm os filhos?", "idade do neto?"
+ */
+ModuleLoader.define('intent:children_ages', ['IntentRegistry', 'NLP', 'Subject'], function(IntentRegistry, NLP, Subject) {
 
-  const TEMPLATES = [
-    () => new RegExp("\\b" + NLP.any(["idade dos filhos","idades dos filhos","qual a idade dos filhos"]) + "\\b"),
-    () => new RegExp("\\b" + NLP.any(["quantos anos (tem|têm) os filhos","filho(s)? tem quantos anos","idade do filho","idade da filha"]) + "\\b"),
-    () => new RegExp("\\b" + NLP.any(["idade do neto","idade da neta"]) + "\\b")
-  ];
+  IntentRegistry.register({
+    id: "idade_filhos",
+    topic: "FILHOS", // Tópico para classificação semântica
 
-  const SHORTIES = [];
+    templates: [
+      ["idade dos filhos", "idades dos filhos", "qual a idade dos filhos"],
+      ["quantos anos tem os filhos", "quantos anos têm os filhos"],
+      ["filho tem quantos anos", "filhos tem quantos anos"],
+      ["idade do filho", "idade da filha"],
+      ["idade do neto", "idade da neta"]
+    ],
 
-  function match(textRaw){
-    const t = NLP.norm(textRaw);
-    let score = 0;
-    for (const build of TEMPLATES) {
-      const rx = typeof build === 'function' ? build() : build;
-      if (rx && rx.test && rx.test(t)) score += 2;
+    shorties: [],
+
+    // Este intent REQUER menção a familiares, então não usa o filtro padrão
+    negativeFilters: [],
+
+    answer: (profile) => {
+      if (!profile) return "Perfil não carregado.";
+      
+      // Suporte para nova estrutura (v2.0) e estrutura legada
+      const filhos = profile.familia?.filhos || profile.filhos || [];
+      
+      if (!Array.isArray(filhos) || !filhos.length) {
+        return "Informação sobre os filhos não disponível.";
+      }
+      
+      const conhecidos = filhos.filter(f => typeof f.idade === "number");
+      if (!conhecidos.length) {
+        return "As idades dos filhos não foram informadas.";
+      }
+      
+      // Mapear posição para descrição
+      const getOrdem = (f) => {
+        if (f.ordem) return f.ordem; // estrutura legada
+        if (f.posicao === 1) return "mais velho";
+        if (f.posicao === filhos.length) return "mais novo";
+        return `${f.posicao}º`;
+      };
+      
+      const parts = conhecidos.map(f => `${getOrdem(f)}: ${f.idade} anos`);
+      return `Idades dos filhos: ${parts.join("; ")}.`;
     }
-    for (const rx0 of SHORTIES) {
-      const rx = typeof rx0 === 'function' ? rx0() : rx0;
-      if (rx && rx.test && rx.test(t)) score += 1;
-    }
-    
-    return score;
-    
-    const requiresKin = /\b(filho|filhos|filha|filhas|neto|neta|netos|netas)\b/;
-    if (!requiresKin.test(t)) return 0;
-  }
+  });
 
-  function answer(){
-    const filhos = Array.isArray(PROFILE.filhos) ? PROFILE.filhos : [];
-    if (!filhos.length) return "Informação sobre os filhos não disponível.";
-    const conhecidos = filhos.filter(f => typeof f.idade === "number");
-    if (!conhecidos.length) return "As idades dos filhos não foram informadas.";
-    const parts = conhecidos.map(f => `${f.ordem}: ${f.idade} anos`);
-    return `Idades dos filhos: ${parts.join("; ")}.`;
-  }
-
-  App.Intents.push({ id: "idade_filhos", match, answer });
-})(window.App);
+  return true;
+});

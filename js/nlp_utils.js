@@ -1,8 +1,8 @@
-(function (App) {
+ModuleLoader.define('NLP', [], function() {
   const norm = (s) => (s || "")
     .toLowerCase()
     .normalize("NFD").replace(/\p{Diacritic}/gu, "")
-    .replace(/[?!.,;:()[\]{}"“”'’]/g, " ")
+    .replace(/[?!.,;:()[\]{}"""'']/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .replace(/\bvc\b/g, "voce")
@@ -35,5 +35,9 @@
     return false;
   }
 
-  App.NLP = { norm, esc, any, nearWords };
-})(window.App);
+  // Expor também no namespace App para compatibilidade
+  window.App = window.App || {};
+  window.App.NLP = { norm, esc, any, nearWords };
+
+  return { norm, esc, any, nearWords };
+});
